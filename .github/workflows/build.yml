@@ -1,5 +1,9 @@
 name: Build and run tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
 env:
   app_id: visualization.lactea
   lactea_tag: v0.2.3

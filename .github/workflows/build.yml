@@ -38,26 +38,26 @@ jobs:
         sudo apt-get install -y mesa-vulkan-drivers libvulkan1 libgl-dev
 
     - name: Checkout Kodi repo
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       with:
         repository: xbmc/xbmc
         ref: ${{ env.kodi_branch }}
         path: xbmc
 
     - name: Checkout lactea source
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       with:
         repository: M0Rf30/lactea
         ref: ${{ env.lactea_tag }}
         path: lactea
 
     - name: Checkout ${{ env.app_id }} repo
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       with:
         path: ${{ env.app_id }}
 
     - name: Cache cargo build
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ~/.cargo/registry
@@ -102,7 +102,7 @@ jobs:
 
     - name: Upload addon zip
       if: matrix.CC == 'gcc'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ env.app_id }}-linux-x86_64
         path: ${{ env.app_id }}/build/build/zips/${{ env.app_id }}+linux/*.zip
@@ -110,6 +110,6 @@ jobs:
     # Tag pushes (vX.Y.Z) publish the installable zip on the GitHub release.
     - name: Attach zip to release
       if: matrix.CC == 'gcc' && startsWith(github.ref, 'refs/tags/v')
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
         files: ${{ env.app_id }}/build/build/zips/${{ env.app_id }}+linux/*.zip

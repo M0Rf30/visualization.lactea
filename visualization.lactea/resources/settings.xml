@@ -6,6 +6,7 @@
           <default></default>
           <constraints>
             <allowempty>true</allowempty>
+            <writable>false</writable>
           </constraints>
           <control type="button" format="path"/>
         </setting>
@@ -13,6 +14,7 @@
           <default></default>
           <constraints>
             <allowempty>true</allowempty>
+            <writable>false</writable>
           </constraints>
           <control type="button" format="path"/>
         </setting>

@@ -1,5 +1,7 @@
 # visualization.lactea addon for Kodi
 
+![Lactea](visualization.lactea/resources/fanart.jpg)
+
 A [Kodi](https://kodi.tv) music visualization addon backed by
 [Lactea](https://github.com/M0Rf30/lactea) — a pure-Rust MilkDrop 2/3 and
 projectM-compatible visualizer built on `wgpu`.

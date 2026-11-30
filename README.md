@@ -96,7 +96,7 @@ make install
 ```sh
 git clone --branch Omega https://github.com/xbmc/xbmc.git
 git clone https://github.com/M0Rf30/visualization.lactea.git
-git clone --depth 1 --branch v0.2.2 https://github.com/M0Rf30/lactea.git
+git clone --depth 1 --branch v0.2.3 https://github.com/M0Rf30/lactea.git
 
 # The addon is not in Kodi's binary-addons list; give the framework a definition.
 mkdir -p xbmc/cmake/addons/addons/visualization.lactea

@@ -2,7 +2,7 @@ name: Build and run tests
 on: [push, pull_request]
 env:
   app_id: visualization.lactea
-  lactea_tag: v0.2.4
+  lactea_tag: v0.3.1
   kodi_branch: Omega
 
 permissions:

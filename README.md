@@ -1,6 +1,6 @@
 # visualization.lactea addon for Kodi
 
-![Lactea](visualization.lactea/resources/lactea-fanart.jpg)
+![Lactea](visualization.lactea/resources/lactea-galaxy.jpg)
 
 A [Kodi](https://kodi.tv) music visualization addon backed by
 [Lactea](https://github.com/M0Rf30/lactea) — a pure-Rust MilkDrop 2/3 and
@@ -98,7 +98,7 @@ make install
 ```sh
 git clone --branch Omega https://github.com/xbmc/xbmc.git
 git clone https://github.com/M0Rf30/visualization.lactea.git
-git clone --depth 1 --branch v0.2.3 https://github.com/M0Rf30/lactea.git
+git clone --depth 1 --branch v0.2.4 https://github.com/M0Rf30/lactea.git
 
 # The addon is not in Kodi's binary-addons list; give the framework a definition.
 mkdir -p xbmc/cmake/addons/addons/visualization.lactea

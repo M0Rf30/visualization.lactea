@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addon
   id="visualization.lactea"
-  version="21.0.3"
+  version="21.0.4"
   name="Lactea"
   provider-name="M0Rf30">
   <requires>@ADDON_DEPENDS@</requires>
@@ -14,7 +14,7 @@
     <source>https://github.com/M0Rf30/visualization.lactea</source>
     <assets>
       <icon>resources/lactea-icon.png</icon>
-      <fanart>resources/lactea-fanart.jpg</fanart>
+      <fanart>resources/lactea-galaxy.jpg</fanart>
       <screenshot>resources/screenshot-01.jpg</screenshot>
       <screenshot>resources/screenshot-02.jpg</screenshot>
       <screenshot>resources/screenshot-03.jpg</screenshot>
@@ -25,7 +25,8 @@
     <description lang="en_GB">Lactea is a MilkDrop 2/3 and projectM-compatible music visualizer written in Rust on wgpu. It reads the whole .milk preset format (custom waves and shapes, per-frame and per-vertex code, warp and composite shaders) and renders them in real time to the music you are hearing. Point it at a folder of presets and it does the rest.</description>
     <disclaimer lang="en_GB">Requires a GPU with Vulkan, Metal or DX12 support (lavapipe works in software).</disclaimer>
     <website>https://github.com/M0Rf30/lactea</website>
-    <news>v21.0.3: art files renamed so Kodi drops its cached copy of the old icon and fanart
+    <news>v21.0.4: Lactea 0.2.4 (blur follows projectM master, hardened preset and shader parsing, MilkDrop 2 wave modes 9-17); fanart without the title text
+v21.0.3: art files renamed so Kodi drops its cached copy of the old icon and fanart
 v21.0.2: read-only preset and texture folders (e.g. /usr/share/projectM) can be selected; new icon, fanart and screenshots
 v21.0.1: Lactea 0.2.3 (MilkDrop 2/3 shaders that divide by zero no longer render black)
 v21.0.0: first public release, for Kodi 21 (Omega) with Lactea 0.2.2</news>

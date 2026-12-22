@@ -18,6 +18,14 @@
           </constraints>
           <control type="button" format="path"/>
         </setting>
+        <setting id="md3_cache_folder" type="path" label="30030" help="30031">
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+            <writable>false</writable>
+          </constraints>
+          <control type="button" format="path"/>
+        </setting>
         <setting id="shuffle" type="boolean" label="30005" help="0">
           <default>true</default>
           <control type="toggle" />

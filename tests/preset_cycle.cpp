@@ -61,6 +61,41 @@ wave_x=0.500000
 wave_y=0.500000
 )";
 
+// A MilkDrop 3 shader cache with one record, for handle 1311768467463790320: a
+// ps_3_0 shader that writes opaque blue.
+constexpr uint8_t kMd3Index[] = {0xd8, 0x0e, 0x55, 0x3f, 0xa4, 0xb3, 0xf8, 0xf6,
+                                 0xbb, 0x57, 0x1b, 0x93, 0x2f, 0xfb, 0x6f, 0x2f,
+                                 0x93, 0x3f, 0x23, 0x6b, 0x2b, 0xa3, 0xb7, 0x07};
+constexpr uint8_t kMd3Data[] = {0x93, 0x3c, 0xdc, 0x94, 0x56, 0xa3, 0xb7, 0x02, 0xbb, 0x57, 0x14,
+                                0x33, 0x2f, 0xfb, 0x6f, 0x2f, 0x93, 0x3f, 0x23, 0x6b, 0x07, 0xa3,
+                                0x37, 0x38, 0xbb, 0x57, 0x9b, 0xac, 0x2e, 0xfb, 0x6f, 0x2d, 0x93,
+                                0x37, 0x2c, 0xeb, 0x07, 0xa3, 0x53, 0xa7, 0x44, 0xa8, 0x1b, 0x93};
+
+// Composite shader with that handle; the placeholder text paints solid red.
+const char* kEncryptedPreset = R"(MD32=1311768467463790320
+MILKDROP_PRESET_VERSION=201
+PSVERSION=2
+PSVERSION_WARP=0
+PSVERSION_COMP=5
+[preset00]
+fDecay=1
+fWaveAlpha=0
+fGammaAdj=1
+comp_1=`shader_body
+comp_2=`{
+comp_3=`  ret = float3(1, 0, 0);
+comp_4=`}
+)";
+
+void WriteMd3Cache(const fs::path& dir)
+{
+  fs::create_directories(dir);
+  std::ofstream(dir / "shaders3.bin", std::ios::binary)
+      .write(reinterpret_cast<const char*>(kMd3Index), sizeof(kMd3Index));
+  std::ofstream(dir / "shaders3.dat", std::ios::binary)
+      .write(reinterpret_cast<const char*>(kMd3Data), sizeof(kMd3Data));
+}
+
 void WritePreset(const fs::path& file, float red)
 {
   char buf[1024];
@@ -279,6 +314,69 @@ void TestRebuildAndResize(const fs::path& dir)
   CHECK(sim.Run(20.0).size() > 1, "no rotation after rebuild");
 }
 
+// 'r' = the placeholder ran, 'b' = the cache shader ran.
+char CentreColour(Sim& sim)
+{
+  sim.Run(0.1);
+  const uint8_t* px = &sim.pixels[(kH / 2 * kW + kW / 2) * 4];
+  if (px[0] > 200 && px[2] < 50)
+    return 'r';
+  if (px[2] > 200 && px[0] < 50)
+    return 'b';
+  return '?';
+}
+
+void TestMd3ShaderCache(const fs::path& root)
+{
+  // MilkDrop 3 layout (cache next to presets) and a preset folder without one.
+  const fs::path install = root / "md3";
+  const fs::path cache = install / "cache";
+  const fs::path loose = root / "md3-loose";
+  WriteMd3Cache(cache);
+  for (const fs::path& dir : {install / "presets" / "deep", loose})
+  {
+    fs::create_directories(dir);
+    std::ofstream(dir / "locked.milk") << kEncryptedPreset;
+  }
+
+  int errors = 0;
+  CLacteaPlayer p(
+      [&errors](CLacteaPlayer::LogLevel level, const std::string&)
+      {
+        if (level == CLacteaPlayer::LogLevel::Error)
+          ++errors;
+      });
+  CLacteaPlayer::Settings s = BaseSettings(loose);
+  s.presetDuration = 60.0;
+  Sim sim{p};
+
+  CHECK(p.Create(s, kW, kH, 44100), "create");
+  CHECK(CentreColour(sim) == 'r', "no cache: the placeholder must run");
+
+  p.SetMd3CacheDir(cache.string());
+  CHECK(p.Load(0) && CentreColour(sim) == 'b', "folder set while running");
+
+  p.SetMd3CacheDir("");
+  CHECK(p.Load(0) && CentreColour(sim) == 'r', "folder cleared");
+  CHECK(p.SetPresetDir((install / "presets").string()) && CentreColour(sim) == 'b',
+        "cache next to the presets not found");
+  CHECK(p.SetPresetDir(loose.string()) && CentreColour(sim) == 'r',
+        "cache of the previous preset folder kept");
+
+  s.md3CacheDir = cache.string();
+  CHECK(p.Create(s, kW, kH, 44100) && CentreColour(sim) == 'b', "folder set at creation");
+  CHECK(errors == 0, "%d errors logged for valid folders", errors);
+
+  // An unusable folder is reported and leaves no cache.
+  p.SetMd3CacheDir((root / "missing").string());
+  CHECK(errors == 1, "missing folder: %d errors logged", errors);
+  CHECK(p.Load(0) && CentreColour(sim) == 'r', "missing folder kept the old cache");
+  fs::resize_file(cache / "shaders3.bin", sizeof(kMd3Index) - 1);
+  p.SetMd3CacheDir(cache.string());
+  CHECK(errors == 2, "truncated index: %d errors logged", errors);
+  CHECK(p.Load(0) && CentreColour(sim) == 'r', "truncated index");
+}
+
 } // namespace
 
 int main()
@@ -299,6 +397,7 @@ int main()
   TestBrokenPresetIsSkipped(root);
   TestPresetDirReload(dir, root);
   TestRebuildAndResize(dir);
+  TestMd3ShaderCache(root);
 
   fs::remove_all(root);
   if (g_failures)

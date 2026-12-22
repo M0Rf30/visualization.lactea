@@ -8,6 +8,48 @@
 #include "LacteaPlayer.h"
 
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+
+namespace
+{
+
+constexpr const char* kMd3CacheIndex = "shaders3.bin";
+constexpr const char* kMd3CacheData = "shaders3.dat";
+
+bool ReadFile(const std::filesystem::path& path, std::vector<uint8_t>& out)
+{
+  std::ifstream in(path, std::ios::binary);
+  if (!in)
+    return false;
+  out.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+  return !in.bad() && !out.empty();
+}
+
+// MilkDrop 3 keeps `presets/` next to `cache/`: the first `<ancestor>/cache`
+// holding both files, walking up from the preset folder. Empty when none does.
+std::filesystem::path FindMd3CacheDir(const std::string& presetDir)
+{
+  if (presetDir.empty())
+    return {};
+  std::error_code ec;
+  std::filesystem::path dir = std::filesystem::absolute(presetDir, ec);
+  while (!dir.empty())
+  {
+    const std::filesystem::path cache = dir / "cache";
+    if (std::filesystem::is_regular_file(cache / kMd3CacheIndex, ec) &&
+        std::filesystem::is_regular_file(cache / kMd3CacheData, ec))
+      return cache;
+    const std::filesystem::path parent = dir.parent_path();
+    if (parent == dir)
+      break;
+    dir = parent;
+  }
+  return {};
+}
+
+} // namespace
 
 CLacteaPlayer::CLacteaPlayer(LogFn log) : m_log(std::move(log)) {}
 
@@ -59,6 +101,7 @@ bool CLacteaPlayer::Create(const Settings& settings, uint32_t width, uint32_t he
 
   if (!m_settings.textureDir.empty())
     lactea_set_texture_dir(m_engine, m_settings.textureDir.c_str());
+  ApplyMd3Cache();
   lactea_playlist_set_shuffle(m_playlist, m_settings.shuffle);
   ApplySwitchSettings();
   StartPlaylist();
@@ -148,14 +191,53 @@ void CLacteaPlayer::SetTextureDir(const std::string& dir)
     lactea_set_texture_dir(m_engine, dir.c_str());
 }
 
+void CLacteaPlayer::SetMd3CacheDir(const std::string& dir)
+{
+  m_settings.md3CacheDir = dir;
+  ApplyMd3Cache();
+}
+
 bool CLacteaPlayer::SetPresetDir(const std::string& dir)
 {
   m_settings.presetDir = dir;
   if (!m_engine)
     return false;
+  ApplyMd3Cache(); // the automatic location depends on the preset folder
   lactea_playlist_clear(m_playlist);
   StartPlaylist();
   return true;
+}
+
+void CLacteaPlayer::ApplyMd3Cache()
+{
+  if (!m_engine)
+    return;
+
+  // Drop the previous cache first, so a folder that fails to load leaves none.
+  lactea_set_md3_shader_cache(m_engine, nullptr, 0, nullptr, 0);
+
+  const std::filesystem::path dir = m_settings.md3CacheDir.empty()
+                                        ? FindMd3CacheDir(m_settings.presetDir)
+                                        : std::filesystem::path(m_settings.md3CacheDir);
+  if (dir.empty())
+    return;
+
+  std::vector<uint8_t> index;
+  std::vector<uint8_t> data;
+  if (!ReadFile(dir / kMd3CacheIndex, index) || !ReadFile(dir / kMd3CacheData, data))
+  {
+    Log(LogLevel::Error, std::string("cannot read ") + kMd3CacheIndex + " and " + kMd3CacheData +
+                             " in '" + dir.string() + "'");
+    return;
+  }
+  if (lactea_set_md3_shader_cache(m_engine, index.data(), index.size(), data.data(), data.size()) !=
+      LACTEA_STATUS_OK)
+  {
+    Log(LogLevel::Error,
+        "MilkDrop 3 shader cache in '" + dir.string() + "' rejected: " + lactea_last_error());
+    return;
+  }
+  Log(LogLevel::Info, "using the MilkDrop 3 shader cache in '" + dir.string() + "'");
 }
 
 void CLacteaPlayer::ApplySwitchSettings()

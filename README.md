@@ -75,7 +75,7 @@ overrides. CI builds against the `Omega` branch.
 ## Build
 
 You need the Kodi dev headers and a Lactea `liblactea_capi` + `lactea.h`
-(Lactea **0.2.2** or newer). The Linux tarballs on the
+(Lactea **0.3.8** or newer). The Linux tarballs on the
 [Lactea releases page](https://github.com/M0Rf30/lactea/releases) ship both
 (`lib/liblactea_capi.{so,a}`, `include/lactea.h`). The `lactea-capi` crate is
 not published to crates.io, so without a pre-built library it is compiled from
@@ -98,7 +98,7 @@ make install
 ```sh
 git clone --branch Omega https://github.com/xbmc/xbmc.git
 git clone https://github.com/M0Rf30/visualization.lactea.git
-git clone --depth 1 --branch v0.3.3 https://github.com/M0Rf30/lactea.git
+git clone --depth 1 --branch v0.3.8 https://github.com/M0Rf30/lactea.git
 
 # The addon is not in Kodi's binary-addons list; give the framework a definition.
 mkdir -p xbmc/cmake/addons/addons/visualization.lactea
@@ -142,7 +142,7 @@ left to the distribution to provide.
 `tests/preset_cycle.cpp` drives `CLacteaPlayer` against a real Lactea engine
 with simulated time and audio, and checks automatic rotation order, shuffle,
 next / previous / random / load, locking, a broken preset not stalling the
-rotation, folder reload, and engine rebuild / resize. It needs a GPU (Vulkan
+rotation, folder reload, the MilkDrop 3 shader cache, and engine rebuild / resize. It needs a GPU (Vulkan
 lavapipe is enough) and exits 77 (skip) if no engine can be created.
 
 ```sh
@@ -155,6 +155,7 @@ cmake -DLACTEA_BUILD_TESTS=ON ... && make && ctest --output-on-failure
 |---|---|
 | Preset folder | folder of `.milk` / `.milk2` / `.prjm` presets (recursive); empty → first existing of `/usr/share/projectM/presets`, `/usr/local/share/projectM/presets`, `/usr/share/projectm/presets`, `/usr/share/lactea/presets`, `~/.projectM/presets`, else the built-in idle preset |
 | Texture folder | images presets reference (`sampler_*`); optional |
+| MilkDrop 3 shader cache folder | the `cache` folder of your own MilkDrop 3 installation (`shaders3.bin` + `shaders3.dat`), needed by presets with encrypted shaders; empty → the `cache` folder next to the preset folder or one of its parents, else those presets show their placeholder shader. Not used in the projectM and MilkDrop 2 compatibility modes |
 | Shuffle mode | pick presets in random order |
 | Smooth preset duration | seconds a soft cut blends old and new preset |
 | Preset duration | seconds a preset runs before switching |

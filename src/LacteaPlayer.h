@@ -41,6 +41,7 @@ public:
   {
     std::string presetDir;
     std::string textureDir;
+    std::string md3CacheDir; // empty = look for one next to the presets
     bool shuffle = true;
     double smoothDuration = 3.0;  // seconds a soft cut blends two presets
     double presetDuration = 20.0; // seconds a preset runs before auto-switching
@@ -80,6 +81,9 @@ public:
   void SetTimings(double smoothDuration, double presetDuration, float beatSensitivity,
                   bool hardCut);
   void SetTextureDir(const std::string& dir);
+  // Folder of the user's MilkDrop 3 shader cache (shaders3.bin + shaders3.dat),
+  // which presets with encrypted shaders need. Applies from the next preset load.
+  void SetMd3CacheDir(const std::string& dir);
   // Re-scan `dir` and restart the rotation from the new list.
   bool SetPresetDir(const std::string& dir);
 
@@ -98,6 +102,8 @@ public:
 
 private:
   void ApplySwitchSettings();
+  // Hand the engine the shader cache of m_settings (or none), before presets load.
+  void ApplyMd3Cache();
   // Fill the playlist from m_settings.presetDir and start the first preset, or
   // fall back to the idle preset when nothing playable is found.
   void StartPlaylist();

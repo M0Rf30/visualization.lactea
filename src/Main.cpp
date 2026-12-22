@@ -69,6 +69,7 @@ CVisualizationLactea::CVisualizationLactea()
 {
   m_settings.presetDir = EffectivePresetDir(kodi::addon::GetSettingString("preset_folder"));
   m_settings.textureDir = kodi::addon::GetSettingString("texture_folder");
+  m_settings.md3CacheDir = kodi::addon::GetSettingString("md3_cache_folder");
   m_settings.shuffle = kodi::addon::GetSettingBoolean("shuffle");
   m_settings.smoothDuration = kodi::addon::GetSettingInt("smooth_duration");
   m_settings.presetDuration = kodi::addon::GetSettingInt("preset_duration");
@@ -391,6 +392,11 @@ ADDON_STATUS CVisualizationLactea::SetSetting(const std::string& settingName,
   {
     m_settings.textureDir = settingValue.GetString();
     m_player.SetTextureDir(m_settings.textureDir);
+  }
+  else if (settingName == "md3_cache_folder")
+  {
+    m_settings.md3CacheDir = settingValue.GetString();
+    m_player.SetMd3CacheDir(m_settings.md3CacheDir);
   }
   else if (settingName == "shuffle")
   {
